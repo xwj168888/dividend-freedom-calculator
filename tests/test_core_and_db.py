@@ -442,6 +442,100 @@ class TestDividendFreedomSystem(unittest.TestCase):
         self.assertTrue(len(summary.rebalance_alerts) >= 2)
         self.assertTrue(any("A股红利低波" in msg for msg in summary.rebalance_alerts))
 
+    def test_portfolio_consolidates_multi_lot_same_symbol(self) -> None:
+        cur_yr = date.today().year
+        long_ago = (date.today() - timedelta(days=400)).strftime("%Y-%m-%d")
+        recent_buy = (date.today() - timedelta(days=5)).strftime("%Y-%m-%d")
+
+        self.market_dao.upsert_stocks_meta(
+            [
+                {"market": "CN", "symbol": "600741.SH", "name": "华域汽车", "industry": "汽车零部件"},
+                {"market": "US", "symbol": "SCHD", "name": "Schwab U.S. Dividend Equity ETF", "sector": "ETF", "is_etf": 1},
+            ]
+        )
+        self.market_dao.upsert_market_quotes(
+            [
+                {"market": "CN", "symbol": "600741.SH", "close_price": 16.0, "dv_ttm": 6.25},
+                {"market": "US", "symbol": "SCHD", "close_price": 30.0, "dv_ttm": 4.0},
+            ]
+        )
+        self.market_dao.replace_dividend_history(
+            "CN",
+            "600741.SH",
+            [
+                {
+                    "fiscal_year": str(cur_yr - 1),
+                    "end_date": f"{cur_yr-1}1231",
+                    "ex_date": (date.today() - timedelta(days=40)).strftime("%Y-%m-%d"),
+                    "pay_date": (date.today() - timedelta(days=35)).strftime("%Y-%m-%d"),
+                    "div_proc": "实施",
+                    "cash_div_pre_tax": 1.00,
+                }
+            ],
+        )
+        self.market_dao.replace_dividend_history(
+            "US",
+            "SCHD",
+            [
+                {
+                    "fiscal_year": str(cur_yr - 1),
+                    "end_date": f"{cur_yr-1}-12-15",
+                    "ex_date": (date.today() - timedelta(days=30)).strftime("%Y-%m-%d"),
+                    "pay_date": (date.today() - timedelta(days=20)).strftime("%Y-%m-%d"),
+                    "div_proc": "实施",
+                    "cash_div_pre_tax": 1.20,
+                }
+            ],
+        )
+
+        # Two CN lots of 600741.SH with different dates/prices/tax tiers
+        # Lot 1: 10000 shares @ 15.0, >1 year (0% tax) -> gross=10000, net=10000
+        # Lot 2: 2000 shares @ 18.0, 5 days (20% tax) -> gross=2000, net=1600, days_to_next_tier=26
+        self.portfolio_dao.add_holding("CN", "600741.SH", "华域汽车", 10000, 15.0, long_ago, account_name="主账户")
+        self.portfolio_dao.add_holding("CN", "600741.SH", "华域汽车", 2000, 18.0, recent_buy, account_name="定投账户")
+        # Two US lots of SCHD with same tax tier (10% default)
+        self.portfolio_dao.add_holding("US", "SCHD", "SCHD", 100, 25.0, long_ago, asset_category="US_DIVIDEND")
+        self.portfolio_dao.add_holding("US", "SCHD", "SCHD", 100, 29.0, recent_buy, asset_category="US_DIVIDEND")
+
+        analytics = PortfolioAnalytics(self.market_dao, self.portfolio_dao, self.settings_dao)
+        holdings_df, lots_df, summary = analytics.analyze_portfolio_detailed(
+            freedom_settings={"annual_expense_cny": 100000.0, "us_withholding_tax_rate": 0.10},
+            fx_rate_override=7.0,
+        )
+
+        self.assertEqual(len(lots_df), 4)
+        self.assertEqual(len(lots_df["id"].unique()), 4)
+        self.assertEqual(len(holdings_df), 2)
+        self.assertEqual(summary.holdings_count, 2)
+
+        cn_row = holdings_df[holdings_df["symbol"] == "600741.SH"].iloc[0]
+        self.assertEqual(cn_row["lot_count"], 2)
+        self.assertAlmostEqual(cn_row["shares"], 12000.0, places=2)
+        # Weighted cost = (10000*15 + 2000*18) / 12000 = 186000 / 12000 = 15.5
+        self.assertAlmostEqual(cn_row["avg_cost"], 15.5, places=4)
+        self.assertAlmostEqual(cn_row["cost_cny"], 186000.0, places=2)
+        self.assertAlmostEqual(cn_row["annual_gross_div_cny"], 12000.0, places=2)
+        self.assertAlmostEqual(cn_row["annual_net_div_cny"], 11600.0, places=2)
+        self.assertAlmostEqual(cn_row["yoc_net_pct"], 11600.0 / 186000.0 * 100.0, places=2)
+        self.assertIn("分批综合", cn_row["tax_tier_label"])
+        self.assertIn("(2笔)", cn_row["tax_tier_label"])
+        self.assertEqual(int(cn_row["days_to_next_tier"]), 26)
+        self.assertEqual(cn_row["account_name"], "主账户 / 定投账户")
+
+        us_row = holdings_df[holdings_df["symbol"] == "SCHD"].iloc[0]
+        self.assertEqual(us_row["lot_count"], 2)
+        self.assertAlmostEqual(us_row["shares"], 200.0, places=2)
+        self.assertAlmostEqual(us_row["avg_cost"], 27.0, places=4)
+        self.assertEqual(us_row["tax_tier_label"], "美股预扣 10%")
+
+        cal = analytics.build_dividend_calendar(holdings_df, fx_rate=7.0)
+        self.assertEqual(len(cal.holding_monthly_matrix_df), 2)
+        self.assertAlmostEqual(
+            float(cal.monthly_totals_df["total_net_cny"].sum()),
+            summary.annual_net_div_cny,
+            places=1,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

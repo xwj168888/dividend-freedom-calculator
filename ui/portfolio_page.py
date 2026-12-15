@@ -75,7 +75,7 @@ def render_portfolio_page(
             f"(月均 ¥{freedom_settings['annual_expense_cny'] / 12:,.0f})"
         )
 
-    holdings_df, summary = analytics.analyze_portfolio(freedom_settings=freedom_settings)
+    holdings_df, lots_df, summary = analytics.analyze_portfolio_detailed(freedom_settings=freedom_settings)
 
     # Financial Freedom Hero Dashboard (Dual-Metric Progress Bars)
     col_gauge, col_kpis = st.columns([1.15, 2.35])
@@ -295,11 +295,17 @@ def render_portfolio_page(
 
     if not holdings_df.empty:
         st.subheader("📋 持仓明细与红利税负状态")
+        if len(lots_df) > len(holdings_df):
+            st.caption(
+                f"已自动按代码合并展示：共 {len(holdings_df)} 只标的，合并自 {len(lots_df)} 笔买入记录；"
+                "红利税按各批次持股天数独立计税后汇总。"
+            )
         disp_cols = [
             "market",
             "asset_category_label",
             "symbol",
             "name",
+            "lot_count",
             "shares",
             "avg_cost",
             "current_price",
@@ -320,6 +326,7 @@ def render_portfolio_page(
                 "asset_category_label": "资产分类",
                 "symbol": "代码",
                 "name": "名称",
+                "lot_count": "笔数",
                 "shares": "股数",
                 "avg_cost": "成本价",
                 "current_price": "现价",
@@ -349,17 +356,20 @@ def render_portfolio_page(
                 width="stretch",
             )
         with e2:
-            with st.expander("✏️ 编辑或删除现有持仓", expanded=False):
+            with st.expander("✏️ 编辑或删除分批买入记录", expanded=False):
                 holding_opts = {
-                    int(r["id"]): f"[{r['market']}] {r['symbol']} {r['name']} ({r['shares']}股 @ {r['avg_cost']})"
-                    for _, r in holdings_df.iterrows()
+                    int(r["id"]): (
+                        f"[{r['market']}] {r['symbol']} {r['name']} | "
+                        f"{r['buy_date']} 买入 {r['shares']:g}股 @ {r['avg_cost']} ({r['tax_tier_label']})"
+                    )
+                    for _, r in lots_df.iterrows()
                 }
                 sel_id = st.selectbox(
                     "选择要操作的持仓记录",
                     options=list(holding_opts.keys()),
                     format_func=lambda k: holding_opts[k],
                 )
-                sel_row = holdings_df[holdings_df["id"] == sel_id].iloc[0]
+                sel_row = lots_df[lots_df["id"] == sel_id].iloc[0]
                 ed1, ed2, ed3, ed4, ed5 = st.columns(5)
                 new_shares = ed1.number_input("新股数", min_value=0.01, value=float(sel_row["shares"]), key=f"ed_shares_{sel_id}")
                 new_cost = ed2.number_input("新均价", min_value=0.001, value=float(sel_row["avg_cost"]), key=f"ed_cost_{sel_id}")

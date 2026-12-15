@@ -136,12 +136,159 @@ class PortfolioAnalytics:
             return close_price * dv_ttm_quote / 100.0
         return 0.0
 
+    @staticmethod
+    def consolidate_holdings(lots_df: pd.DataFrame) -> pd.DataFrame:
+        """Consolidate multiple purchase lots of the same (market, symbol) into one row."""
+        if lots_df.empty:
+            return lots_df.copy()
+
+        consolidated_rows: list[dict[str, Any]] = []
+        for (mkt, sym), grp in lots_df.groupby(["market", "symbol"], sort=False):
+            lot_count = int(len(grp))
+            lot_ids = [int(x) for x in grp["id"].tolist()]
+            first = grp.iloc[0]
+
+            # Prefer non-empty display name that is not just the ticker symbol
+            names = [str(x).strip() for x in grp["name"].tolist() if str(x).strip()]
+            name = next((n for n in names if n.upper() != str(sym).upper()), names[0] if names else str(sym))
+
+            shares = float(grp["shares"].sum())
+            cost_native_raw = float(grp["_cost_native_raw"].sum())
+            mv_native_raw = float(grp["_mv_native_raw"].sum())
+            avg_cost = (cost_native_raw / shares) if shares > 0 else 0.0
+
+            cost_cny_raw = float(grp["_cost_cny_raw"].sum())
+            mv_cny_raw = float(grp["_mv_cny_raw"].sum())
+            pnl_cny_raw = mv_cny_raw - cost_cny_raw
+            pnl_pct = ((mv_native_raw - cost_native_raw) / cost_native_raw * 100.0) if cost_native_raw > 0 else 0.0
+
+            current_price = float(first["current_price"])
+            ttm_dps = float(first["ttm_dps"])
+            buy_date = str(grp["buy_date"].min())
+            holding_days = (
+                int(round(float((grp["shares"] * grp["holding_days"]).sum()) / shares))
+                if shares > 0
+                else 0
+            )
+
+            gross_native_raw = float(grp["_gross_div_native_raw"].sum())
+            net_native_raw = float(grp["_net_div_native_raw"].sum())
+            gross_cny_raw = float(grp["_gross_div_cny_raw"].sum())
+            net_cny_raw = float(grp["_net_div_cny_raw"].sum())
+
+            if gross_native_raw > 0:
+                effective_tax_rate = max(0.0, min(1.0, 1.0 - (net_native_raw / gross_native_raw)))
+            elif shares > 0:
+                effective_tax_rate = float((grp["shares"] * grp["_tax_rate_raw"]).sum()) / shares
+            else:
+                effective_tax_rate = 0.0
+            tax_rate_pct = round(effective_tax_rate * 100.0, 1)
+
+            unique_tiers: list[str] = []
+            for t in grp["tax_tier_label"].tolist():
+                t_str = str(t)
+                if t_str not in unique_tiers:
+                    unique_tiers.append(t_str)
+            if len(unique_tiers) == 1:
+                tax_tier_label = unique_tiers[0]
+            else:
+                tax_tier_label = f"分批综合 {tax_rate_pct:.1f}% ({lot_count}笔)"
+
+            pos_days = [int(d) for d in grp["days_to_next_tier"].tolist() if int(d) > 0]
+            days_to_next_tier = min(pos_days) if pos_days else 0
+
+            current_yield_gross = (ttm_dps / current_price * 100.0) if current_price > 0 else 0.0
+            current_yield_net = current_yield_gross * (1.0 - effective_tax_rate)
+            yoc_gross = (ttm_dps / avg_cost * 100.0) if avg_cost > 0 else 0.0
+            yoc_net = (net_native_raw / cost_native_raw * 100.0) if cost_native_raw > 0 else 0.0
+
+            # Asset category: use dominant category by market value if mixed
+            cats = [str(c).strip() for c in grp["asset_category"].tolist() if str(c).strip()]
+            unique_cats = list(dict.fromkeys(cats))
+            if len(unique_cats) == 1:
+                asset_cat = unique_cats[0]
+            elif unique_cats:
+                cat_mv = grp.groupby("asset_category", sort=False)["market_value_cny"].sum()
+                asset_cat = str(cat_mv.idxmax())
+            else:
+                asset_cat = config.infer_default_asset_category(str(mkt), str(sym))
+            asset_cat_label = config.ASSET_CATEGORY_LABELS.get(asset_cat, "美股-股息贵族")
+
+            accounts: list[str] = []
+            for a in grp["account_name"].tolist():
+                a_str = str(a).strip()
+                if a_str and a_str not in accounts:
+                    accounts.append(a_str)
+            notes_list: list[str] = []
+            for n in grp["notes"].tolist():
+                n_str = str(n).strip()
+                if n_str and n_str not in notes_list:
+                    notes_list.append(n_str)
+
+            ovrs = grp["us_tax_rate_override"].dropna().unique().tolist()
+            tax_ovr = float(ovrs[0]) if len(ovrs) == 1 else None
+
+            consolidated_rows.append(
+                {
+                    "id": lot_ids[0],
+                    "lot_count": lot_count,
+                    "lot_ids": lot_ids,
+                    "market": str(mkt),
+                    "symbol": str(sym),
+                    "name": name,
+                    "industry": str(first["industry"]),
+                    "asset_category": asset_cat,
+                    "asset_category_label": asset_cat_label,
+                    "currency": str(first["currency"]),
+                    "shares": round(shares, 4),
+                    "avg_cost": round(avg_cost, 4),
+                    "current_price": round(current_price, 3),
+                    "buy_date": buy_date,
+                    "holding_days": holding_days,
+                    "account_name": " / ".join(accounts),
+                    "notes": "; ".join(notes_list),
+                    "us_tax_rate_override": tax_ovr,
+                    "cost_native": round(cost_native_raw, 2),
+                    "market_value_native": round(mv_native_raw, 2),
+                    "cost_cny": round(cost_cny_raw, 2),
+                    "market_value_cny": round(mv_cny_raw, 2),
+                    "pnl_cny": round(pnl_cny_raw, 2),
+                    "pnl_pct": round(pnl_pct, 2),
+                    "ttm_dps": round(ttm_dps, 4),
+                    "annual_gross_div_native": round(gross_native_raw, 2),
+                    "annual_net_div_native": round(net_native_raw, 2),
+                    "annual_gross_div_cny": round(gross_cny_raw, 2),
+                    "annual_net_div_cny": round(net_cny_raw, 2),
+                    "tax_rate_pct": tax_rate_pct,
+                    "tax_tier_label": tax_tier_label,
+                    "days_to_next_tier": days_to_next_tier,
+                    "current_yield_gross_pct": round(current_yield_gross, 2),
+                    "current_yield_net_pct": round(current_yield_net, 2),
+                    "yoc_gross_pct": round(yoc_gross, 2),
+                    "yoc_net_pct": round(yoc_net, 2),
+                }
+            )
+
+        return pd.DataFrame(consolidated_rows)
+
     def analyze_portfolio(
         self,
         freedom_settings: dict[str, Any] | None = None,
         fx_rate_override: float | None = None,
     ) -> tuple[pd.DataFrame, PortfolioSummary]:
-        """Enrich all holdings with live quotes, tax tiers, YoC, and freedom metrics."""
+        """Enrich holdings with live quotes, per-lot tax tiers, consolidated positions, and freedom KPIs."""
+        consolidated_df, _, summary = self.analyze_portfolio_detailed(
+            freedom_settings=freedom_settings,
+            fx_rate_override=fx_rate_override,
+        )
+        return consolidated_df, summary
+
+    def analyze_portfolio_detailed(
+        self,
+        freedom_settings: dict[str, Any] | None = None,
+        fx_rate_override: float | None = None,
+    ) -> tuple[pd.DataFrame, pd.DataFrame, PortfolioSummary]:
+        """Return (consolidated_df, lots_df, summary) with per-lot tax merged by (market, symbol)."""
         settings = freedom_settings or self.settings_dao.get_freedom_settings()
         annual_expense = max(1.0, float(settings.get("annual_expense_cny", 120000.0)))
         default_us_tax = float(settings.get("us_withholding_tax_rate", 0.10))
@@ -202,7 +349,7 @@ class PortfolioAnalytics:
                 rebalance_threshold_pct=rebal_thresh,
                 pillar_allocation=empty_pillars,
             )
-            return empty_df, summary
+            return empty_df, empty_df.copy(), summary
 
         cn_syms = [h["symbol"] for h in holdings if h["market"] == "CN"]
         us_syms = [h["symbol"] for h in holdings if h["market"] == "US"]
@@ -267,6 +414,7 @@ class PortfolioAnalytics:
             yoc_gross = (ttm_dps / avg_cost * 100.0) if avg_cost > 0 else 0.0
             yoc_net = yoc_gross * (1.0 - tax_res.tax_rate)
 
+            asset_cat = (h.get("asset_category") or "").strip() or config.infer_default_asset_category(mkt, sym)
             enriched_rows.append(
                 {
                     "id": h["id"],
@@ -274,13 +422,8 @@ class PortfolioAnalytics:
                     "symbol": sym,
                     "name": name,
                     "industry": industry,
-                    "asset_category": (h.get("asset_category") or "").strip()
-                    or config.infer_default_asset_category(mkt, sym),
-                    "asset_category_label": config.ASSET_CATEGORY_LABELS.get(
-                        (h.get("asset_category") or "").strip()
-                        or config.infer_default_asset_category(mkt, sym),
-                        "美股-股息贵族",
-                    ),
+                    "asset_category": asset_cat,
+                    "asset_category_label": config.ASSET_CATEGORY_LABELS.get(asset_cat, "美股-股息贵族"),
                     "currency": ccy,
                     "shares": shares,
                     "avg_cost": avg_cost,
@@ -308,10 +451,22 @@ class PortfolioAnalytics:
                     "current_yield_net_pct": round(current_yield_net, 2),
                     "yoc_gross_pct": round(yoc_gross, 2),
                     "yoc_net_pct": round(yoc_net, 2),
+                    # Unrounded internal fields for accurate consolidation
+                    "_cost_native_raw": cost_native,
+                    "_mv_native_raw": mv_native,
+                    "_cost_cny_raw": cost_native * ccy_to_cny,
+                    "_mv_cny_raw": mv_native * ccy_to_cny,
+                    "_gross_div_native_raw": gross_div_native,
+                    "_net_div_native_raw": tax_res.net_amount,
+                    "_gross_div_cny_raw": gross_div_native * ccy_to_cny,
+                    "_net_div_cny_raw": tax_res.net_amount * ccy_to_cny,
+                    "_tax_rate_raw": tax_res.tax_rate,
                 }
             )
 
-        df = pd.DataFrame(enriched_rows)
+        raw_lots_df = pd.DataFrame(enriched_rows)
+        df = self.consolidate_holdings(raw_lots_df)
+
         total_cost_cny = float(df["cost_cny"].sum())
         total_mv_cny = float(df["market_value_cny"].sum())
         total_mv_usd = total_mv_cny / fx_rate if fx_rate > 0 else 0.0
@@ -336,9 +491,9 @@ class PortfolioAnalytics:
         cn_sub = df[df["market"] == "CN"]
         us_sub = df[df["market"] == "US"]
 
-        cn_div_val = float(df[df["asset_category"] == "CN_DIVIDEND"]["market_value_cny"].sum())
-        us_div_val = float(df[df["asset_category"] == "US_DIVIDEND"]["market_value_cny"].sum())
-        us_gro_val = float(df[df["asset_category"] == "US_GROWTH"]["market_value_cny"].sum())
+        cn_div_val = float(raw_lots_df[raw_lots_df["asset_category"] == "CN_DIVIDEND"]["market_value_cny"].sum())
+        us_div_val = float(raw_lots_df[raw_lots_df["asset_category"] == "US_DIVIDEND"]["market_value_cny"].sum())
+        us_gro_val = float(raw_lots_df[raw_lots_df["asset_category"] == "US_GROWTH"]["market_value_cny"].sum())
 
         pillar_values = {
             "CN_DIVIDEND": cn_div_val,
@@ -430,7 +585,9 @@ class PortfolioAnalytics:
             pillar_allocation=pillar_allocation,
             rebalance_alerts=rebalance_alerts,
         )
-        return df, summary
+        raw_cols = [c for c in raw_lots_df.columns if c.startswith("_")]
+        lots_df = raw_lots_df.drop(columns=raw_cols)
+        return df, lots_df, summary
 
     @staticmethod
     def simulate_freedom_trajectory(
