@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A股+美股三支柱选股与财务自由系统 v2.0 · 图文使用手册</title>
+  <style>
+    :root {
+      --teal: #0F766E;
+      --teal-light: #CCFBF1;
+      --teal-soft: #F0FDFA;
+      --blue: #0284C7;
+      --blue-light: #E0F2FE;
+      --indigo: #4F46E5;
+      --indigo-light: #EEF2FF;
+      --amber: #D97706;
+      --amber-light: #FEF3C7;
+      --red: #DC2626;
+      --red-light: #FEE2E2;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.72;
+      font-size: 15px;
+    }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Fixed Sidebar */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 278px;
+      height: 100vh;
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 22px 18px;
+      overflow-y: auto;
+      z-index: 100;
+      border-right: 1px solid #1E293B;
+    }
+    .brand {
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #1E293B;
+    }
+    .brand-badge {
+      display: inline-block;
+      background: rgba(20, 184, 166, 0.18);
+      color: #5EEAD4;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .brand h1 { font-size: 16px; line-height: 1.4; margin: 0 0 4px; color: #FFFFFF; }
+    .brand p { font-size: 12px; color: #94A3B8; margin: 0; }
+
+    .toc-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748B;
+      margin: 12px 8px 8px;
+      font-weight: 700;
+    }
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      color: #CBD5E1;
+      text-decoration: none;
+      font-size: 13.5px;
+      transition: all 0.18s ease;
+    }
+    .toc a:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+    .toc a.active {
+      background: linear-gradient(90deg, rgba(15, 118, 110, 0.88), rgba(2, 132, 199, 0.8));
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .toc-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .sidebar-tip {
+      margin-top: 20px;
+      padding: 12px;
+      background: rgba(15, 118, 110, 0.18);
+      border: 1px solid rgba(45, 212, 191, 0.28);
+      border-radius: 10px;
+      font-size: 12px;
+      color: #CCFBF1;
+    }
+    .sidebar-tip code {
+      display: block;
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: #020617;
+      border-radius: 6px;
+      color: #5EEAD4;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 11px;
+      word-break: break-all;
+    }
+
+    .main {
+      margin-left: 278px;
+      flex: 1;
+      padding: 32px 42px 72px;
+      max-width: 1190px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0F766E 0%, #0369A1 65%, #3730A3 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 32px 34px;
+      box-shadow: 0 12px 32px rgba(15, 118, 110, 0.22);
+      margin-bottom: 28px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .hero h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.3; }
+    .hero p { margin: 0 0 18px; color: #E0F2FE; font-size: 15px; max-width: 860px; }
+    .hero-pillars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .pillar {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .pillar strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .pillar span { font-size: 12.5px; color: #E0F2FE; }
+
+    /* Chapter Cards */
+    .chapter {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 30px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 20px;
+    }
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #F1F5F9;
+    }
+    .chapter-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .chapter-head h2 { margin: 0; font-size: 21px; color: var(--ink); }
+    .chapter-sub { margin: 2px 0 0; font-size: 13.5px; color: var(--subtle); }
+
+    h3 { font-size: 16.5px; color: var(--ink); margin: 22px 0 10px; }
+    p { margin: 0 0 12px; color: #334155; }
+
+    /* Callouts */
+    .callout {
+      display: flex;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin: 14px 0;
+      border-left: 4px solid;
+      font-size: 14px;
+    }
+    .callout-teal { background: var(--teal-soft); border-color: var(--teal); color: #115E59; }
+    .callout-blue { background: var(--blue-light); border-color: var(--blue); color: #075985; }
+    .callout-amber { background: var(--amber-light); border-color: var(--amber); color: #92400E; }
+    .callout-indigo { background: var(--indigo-light); border-color: var(--indigo); color: #3730A3; }
+    .callout-icon { font-size: 18px; flex-shrink: 0; line-height: 1.4; }
+
+    /* Diagrams */
+    .diagram-box {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0 20px;
+      overflow-x: auto;
+    }
+    .diagram-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .diagram-box svg { width: 100%; height: auto; display: block; min-width: 680px; }
+    .diagram-caption { margin-top: 10px; font-size: 12.5px; color: var(--subtle); text-align: center; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .tab-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-size: 13.8px; }
+    th, td { padding: 10px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { background: #F1F5F9; color: var(--ink); font-weight: 700; }
+    tr:nth-child(even) td { background: #FAFBFD; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+    .badge-teal { background: var(--teal-light); color: #115E59; }
+    .badge-blue { background: var(--blue-light); color: #0369A1; }
+    .badge-indigo { background: var(--indigo-light); color: #3730A3; }
+    .badge-amber { background: var(--amber-light); color: #92400E; }
+
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 4px;
+    }
+
+    code.inline {
+      background: #F1F5F9;
+      color: #0F766E;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 14px 0; }
+    .mini-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .mini-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
+    .mini-card p, .mini-card ul { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .mini-card ul { padding-left: 18px; }
+
+    /* FAQ */
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+    .faq-q {
+      width: 100%;
+      background: #F8FAFC;
+      border: none;
+      padding: 14px 16px;
+      text-align: left;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-q:hover { background: #F1F5F9; }
+    .faq-q .arrow { font-size: 12px; color: var(--teal); transition: transform 0.2s; }
+    .faq-item.open .faq-q .arrow { transform: rotate(180deg); }
+    .faq-a {
+      display: none;
+      padding: 14px 16px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: #334155;
+    }
+    .faq-item.open .faq-a { display: block; }
+
+    @media (max-width: 980px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      .layout { flex-direction: column; }
+      .main { margin-left: 0; padding: 20px; }
+      .hero-pillars, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar { display: none; }
+      .main { margin-left: 0; padding: 0; max-width: 100%; }
+      .chapter { box-shadow: none; break-inside: avoid; }
+      .tab-panel { display: block !important; margin-bottom: 18px; }
+      .tabs { display: none; }
+      .faq-a { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- Fixed Left Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-badge">全新升级版手册 v2.0</span>
+      <h1>🕊️ 三支柱选股与财务自由系统</h1>
+      <p>A股红利 · 美股贵族 · 美股优质成长</p>
+    </div>
+
+    <div class="toc-title">目录导航</div>
+    <nav class="toc" id="tocNav">
+      <a href="#ch1" class="active"><span class="toc-num">1</span> 全局逻辑与 2.0 架构</a>
+      <a href="#ch2"><span class="toc-num">2</span> 新手 5 分钟上手闭环</a>
+      <a href="#ch3"><span class="toc-num">3</span> 四大网页页面解剖图</a>
+      <a href="#ch4"><span class="toc-num">4</span> 三大选股引擎拆解</a>
+      <a href="#ch5"><span class="toc-num">5</span> 80/10/10、双自由度与税负</a>
+      <a href="#ch6"><span class="toc-num">6</span> 实战：150万现金配置教程</a>
+      <a href="#ch7"><span class="toc-num">7</span> 缓存、无损迁移与 FAQ</a>
+    </nav>
+
+    <div class="sidebar-tip">
+      <strong>⚡ 启动本地网页：</strong>
+      双击目录里的 <code style="display:inline;padding:1px 4px;">run.bat</code>，或在 CMD 执行：
+      <code>cd /d f:\AI\AI-project\antigravity\主项目\红利低波\dividend_freedom_app &amp;&amp; F:\developer_tools\python\python312\python.exe -m streamlit run app.py</code>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Hero -->
+    <section class="hero">
+      <span class="hero-tag">📖 v2.0 全景使用手册 · 支持离线阅读与打印 PDF</span>
+      <h2>一图看懂「A股红利 + 美股贵族 + 美股成长」财务自由系统</h2>
+      <p>
+        升级后的 2.0 系统不再只有单一红利维度，而是形成<strong>「80% A股红利低波压舱 + 10% 美股股息贵族平滑月息 + 10% 美股优质成长/核心ETF加速」</strong>的三支柱体系，并提供纯股息与含 4% SWR 综合双口径进度条。
+      </p>
+      <div class="hero-pillars">
+        <div class="pillar">
+          <strong>1️⃣ 三大选股引擎</strong>
+          <span>A股红利 + 美股贵族(含中文名) + 美股优质成长(个股+ETF双轨)</span>
+        </div>
+        <div class="pillar">
+          <strong>2️⃣ 80/10/10 再平衡</strong>
+          <span>自动计算实际占比 vs 目标，偏离超 ±3% 提示下一笔补哪仓</span>
+        </div>
+        <div class="pillar">
+          <strong>3️⃣ 双口径自由进度</strong>
+          <span>口径一：纯税后股息现金流；口径二：含成长仓 4% SWR 折算</span>
+        </div>
+        <div class="pillar">
+          <strong>4️⃣ 全流程防踩坑</strong>
+          <span>实时股数×价格金额预览、BRK-B特判、12月现金流日历与数据字典</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 1 -->
+    <section class="chapter" id="ch1">
+      <div class="chapter-head">
+        <div class="chapter-num">1</div>
+        <div>
+          <h2>全局逻辑与 2.0 系统架构一览</h2>
+          <p class="chapter-sub">先看懂“本地缓存仓库 + 核心计算引擎 + 四大网页操作台”是如何闭环工作的</p>
+        </div>
+      </div>
+
+      <p>
+        本系统所有计算均在本地完成：平时点击筛选、切换图表、调整配比全部直接读取 <strong>SQLite 本地数据库</strong>（毫秒级响应、零积分消耗）；只有点击「🔄 增量更新」或「⚡ 强制刷新」时，才通过限流保护层向外部数据源拉取增量数据。
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 1 · v2.0 系统全局数据流与四大页面闭环架构图</span>
+          <span class="badge badge-teal">核心总览</span>
+        </div>
+        <svg viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <defs>
+            <marker id="aTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#0F766E" />
+            </marker>
+            <marker id="aBlue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#0284C7" />
+            </marker>
+            <marker id="aIndigo" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#4F46E5" />
+            </marker>
+            <marker id="aAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#D97706" />
+            </marker>
+          </defs>
+
+          <rect x="12" y="14" width="210" height="432" rx="12" fill="#F1F5F9" stroke="#CBD5E1" />
+          <text x="117" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">① 外部数据源 &amp; 限流保护</text>
+
+          <rect x="248" y="14" width="232" height="432" rx="12" fill="#F0FDFA" stroke="#5EEAD4" />
+          <text x="364" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0F766E">② 本地 SQLite + 四大核心引擎</text>
+
+          <rect x="508" y="14" width="440" height="432" rx="12" fill="#EFF6FF" stroke="#93C5FD" />
+          <text x="728" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#0369A1">③ 网页四大操作台（严格前后端解耦）</text>
+
+          <!-- Col 1 -->
+          <rect x="26" y="58" width="182" height="84" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="117" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#0F766E">🇨🇳 Tushare Pro (2000分)</text>
+          <text x="117" y="102" text-anchor="middle" font-size="11.5" fill="#475569">全A股行情 / 分红 / 三大报表</text>
+          <text x="117" y="121" text-anchor="middle" font-size="11" fill="#64748B">沪深300 &amp; 中证红利成分池</text>
+
+          <rect x="26" y="158" width="182" height="106" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6" />
+          <text x="117" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#0284C7">🇺🇸 yfinance (扩展版)</text>
+          <text x="117" y="202" text-anchor="middle" font-size="11.5" fill="#475569">5年历史收盘 + 回购/营收财报</text>
+          <text x="117" y="220" text-anchor="middle" font-size="11.5" fill="#475569">ETF 费率/夏普/3年分位数</text>
+          <text x="117" y="239" text-anchor="middle" font-size="11" fill="#64748B">CNY=X 实时 USD/CNY 汇率</text>
+
+          <rect x="26" y="282" width="182" height="146" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+          <text x="117" y="308" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">🛡️ 令牌桶限流 + 重试</text>
+          <text x="117" y="330" text-anchor="middle" font-size="11.5" fill="#78350F">严控每分钟调用次数不超限</text>
+          <text x="117" y="349" text-anchor="middle" font-size="11.5" fill="#78350F">遇限频自动退避等待</text>
+          <text x="117" y="368" text-anchor="middle" font-size="11.5" fill="#78350F">逐只落库 · 支持断点续传</text>
+          <text x="117" y="395" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">仅在点击「更新」时触发联网</text>
+
+          <!-- Col 2 -->
+          <rect x="264" y="58" width="200" height="114" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" />
+          <text x="364" y="80" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F766E">🗄️ SQLite 无损持久化库</text>
+          <text x="364" y="99" text-anchor="middle" font-size="11" fill="#64748B">data/dividend_freedom.db</text>
+          <text x="276" y="121" font-size="11" fill="#334155">• 含成长/ETF扩展指标缓存</text>
+          <text x="276" y="139" font-size="11" fill="#334155">• 持仓带 asset_category 支柱标签</text>
+          <text x="276" y="157" font-size="11" fill="#334155">• 三套选股规则与 80/10/10 参数</text>
+
+          <rect x="264" y="186" width="200" height="52" rx="8" fill="#FFFFFF" stroke="#0D9488" />
+          <text x="364" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">🎯 红利选股引擎 (A+美股)</text>
+          <text x="364" y="226" text-anchor="middle" font-size="10.5" fill="#64748B">五维打分 + 金融豁免 + 中文名映射</text>
+
+          <rect x="264" y="248" width="200" height="52" rx="8" fill="#FFFFFF" stroke="#4F46E5" />
+          <text x="364" y="270" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">🚀 美股优质成长双轨引擎</text>
+          <text x="364" y="288" text-anchor="middle" font-size="10.5" fill="#64748B">股东总收益 / BRK-B特判 / ETF对比</text>
+
+          <rect x="264" y="310" width="200" height="58" rx="8" fill="#FFFFFF" stroke="#0284C7" />
+          <text x="364" y="332" text-anchor="middle" font-size="12" font-weight="700" fill="#0369A1">⚖️ 税引擎 + 组合自由度引擎</text>
+          <text x="364" y="350" text-anchor="middle" font-size="10.5" fill="#64748B">80/10/10再平衡 · 双口径自由进度</text>
+
+          <rect x="264" y="378" width="200" height="50" rx="8" fill="#FFFFFF" stroke="#64748B" />
+          <text x="364" y="399" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">📖 指标与公式数据字典</text>
+          <text x="364" y="417" text-anchor="middle" font-size="10.5" fill="#64748B">26项核心指标 LaTeX + 实时验算器</text>
+
+          <!-- Col 3: 4 Pages -->
+          <rect x="532" y="58" width="388" height="86" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+          <text x="548" y="82" font-size="14" font-weight="700" fill="#0369A1">页面2：🎯 长期红利与优质成长选股（三引擎）</text>
+          <text x="548" y="103" font-size="11.5" fill="#334155">A股红利低波 | 美股股息贵族 | 美股优质成长(护城河个股+核心ETF)</text>
+          <text x="548" y="122" font-size="11.5" font-weight="700" fill="#0F766E">★ 选好后带实时「股数×价格」金额预览，一键归类入仓</text>
+
+          <rect x="532" y="160" width="388" height="100" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2" />
+          <text x="548" y="184" font-size="14" font-weight="700" fill="#0F766E">页面1：🕊️ 持仓与财务自由（主看板）</text>
+          <text x="548" y="205" font-size="11.5" fill="#334155">1. 口径一(纯股息) vs 口径二(含成长4% SWR) 双进度条追踪</text>
+          <text x="548" y="224" font-size="11.5" fill="#334155">2. 80/10/10 三支柱实际 vs 目标图，偏离超 ±3% 自动建议补仓</text>
+          <text x="548" y="243" font-size="11.5" fill="#334155">3. 持仓明细含「资产分类」「投入成本」「距降税(天)」与30年推演</text>
+
+          <rect x="532" y="276" width="388" height="74" rx="10" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+          <text x="548" y="300" font-size="14" font-weight="700" fill="#0369A1">页面3：📅 分红现金流日历</text>
+          <text x="548" y="321" font-size="11.5" fill="#334155">展示 1~12 月 A股+美股税后现金流分布，识别淡季回选股器补季/月息</text>
+
+          <rect x="532" y="366" width="388" height="62" rx="10" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" />
+          <text x="548" y="390" font-size="14" font-weight="700" fill="#4F46E5">页面4：📖 指标与公式数据字典</text>
+          <text x="548" y="411" font-size="11.5" fill="#334155">随时搜索任意指标含义、数学公式、豁免条件与实时股息税/YoC试算</text>
+
+          <!-- Arrows -->
+          <line x1="208" y1="100" x2="261" y2="100" stroke="#0F766E" stroke-width="2" marker-end="url(#aTeal)" />
+          <line x1="208" y1="208" x2="261" y2="145" stroke="#0284C7" stroke-width="2" marker-end="url(#aBlue)" />
+          <line x1="464" y1="212" x2="529" y2="102" stroke="#0F766E" stroke-width="1.8" marker-end="url(#aTeal)" />
+          <line x1="464" y1="274" x2="529" y2="115" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#aIndigo)" />
+          <line x1="464" y1="338" x2="529" y2="210" stroke="#0284C7" stroke-width="2" marker-end="url(#aBlue)" />
+          <line x1="464" y1="348" x2="529" y2="312" stroke="#0284C7" stroke-width="1.8" marker-end="url(#aBlue)" />
+          <line x1="464" y1="403" x2="529" y2="397" stroke="#4F46E5" stroke-width="1.8" marker-end="url(#aIndigo)" />
+
+          <!-- Feedback loop -->
+          <line x1="726" y1="144" x2="726" y2="157" stroke="#0F766E" stroke-width="2" marker-end="url(#aTeal)" />
+          <path d="M920,210 C942,210 942,96 923,96" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#aAmber)" />
+          <text x="935" y="154" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B45309" transform="rotate(90 935 154)">超±3%再平衡提示</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapter 2 -->
+    <section class="chapter" id="ch2">
+      <div class="chapter-head">
+        <div class="chapter-num">2</div>
+        <div>
+          <h2>新手 5 分钟上手闭环路线图</h2>
+          <p class="chapter-sub">按下面 5 步走一遍，就能把选股、入仓、80/10/10 再平衡与月度日历全部串联起来</p>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 2 · v2.0 首次使用 5 步操作动线图</span>
+          <span class="badge badge-blue">推荐流程</span>
+        </div>
+        <svg viewBox="0 0 960 192" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <defs>
+            <marker id="arrStep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#0F766E" />
+            </marker>
+          </defs>
+
+          <rect x="12" y="18" width="170" height="152" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <circle cx="38" cy="42" r="13" fill="#0F766E" /><text x="38" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">1</text>
+          <text x="58" y="46" font-size="13.5" font-weight="700" fill="#0F172A">启动本地网页</text>
+          <text x="24" y="74" font-size="11.5" fill="#475569">双击 run.bat</text>
+          <text x="24" y="93" font-size="11.5" fill="#475569">或 CMD 加 cd /d</text>
+          <text x="24" y="114" font-size="11.5" font-weight="700" fill="#0F766E">首次遇 Email 提示</text>
+          <text x="24" y="133" font-size="11.5" font-weight="700" fill="#0F766E">直接按回车跳过</text>
+
+          <line x1="184" y1="94" x2="203" y2="94" stroke="#0F766E" stroke-width="2" marker-end="url(#arrStep)" />
+
+          <rect x="206" y="18" width="170" height="152" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8" />
+          <circle cx="232" cy="42" r="13" fill="#0F766E" /><text x="232" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">2</text>
+          <text x="252" y="46" font-size="13.5" font-weight="700" fill="#0F172A">定目标与三支柱</text>
+          <text x="218" y="74" font-size="11.5" fill="#475569">在首页底部设定</text>
+          <text x="218" y="93" font-size="11.5" fill="#475569">年生活费与 80/10/10</text>
+          <text x="218" y="114" font-size="11.5" fill="#475569">及成长仓 4% SWR</text>
+          <rect x="218" y="128" width="146" height="24" rx="5" fill="#F0FDFA" stroke="#0F766E" />
+          <text x="291" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#0F766E">💾 保存自由参数</text>
+
+          <line x1="378" y1="94" x2="397" y2="94" stroke="#0F766E" stroke-width="2" marker-end="url(#arrStep)" />
+
+          <rect x="400" y="18" width="170" height="152" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" />
+          <circle cx="426" cy="42" r="13" fill="#4F46E5" /><text x="426" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">3</text>
+          <text x="446" y="46" font-size="13.5" font-weight="700" fill="#0F172A">三引擎更新选股</text>
+          <text x="412" y="74" font-size="11.5" fill="#475569">切「长期红利与优质</text>
+          <text x="412" y="93" font-size="11.5" fill="#475569">成长选股」，分别点</text>
+          <rect x="412" y="106" width="146" height="24" rx="5" fill="#EEF2FF" stroke="#4F46E5" />
+          <text x="485" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">🔄 增量更新数据</text>
+          <text x="412" y="150" font-size="11" fill="#64748B">不懂指标点字典页查公式</text>
+
+          <line x1="572" y1="94" x2="591" y2="94" stroke="#0F766E" stroke-width="2" marker-end="url(#arrStep)" />
+
+          <rect x="594" y="18" width="170" height="152" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+          <circle cx="620" cy="42" r="13" fill="#0284C7" /><text x="620" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">4</text>
+          <text x="640" y="46" font-size="13.5" font-weight="700" fill="#0F172A">看总金额一键入仓</text>
+          <text x="606" y="74" font-size="11.5" fill="#475569">输股数与均价时，实时</text>
+          <text x="606" y="93" font-size="11.5" fill="#475569">显示「股数×价格」总额</text>
+          <rect x="606" y="106" width="146" height="24" rx="5" fill="#EFF6FF" stroke="#0284C7" />
+          <text x="679" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#0369A1">✅ 加入我的持仓</text>
+          <text x="606" y="150" font-size="11" fill="#64748B">自动标记贵族或成长标签</text>
+
+          <line x1="766" y1="94" x2="785" y2="94" stroke="#0F766E" stroke-width="2" marker-end="url(#arrStep)" />
+
+          <rect x="788" y="18" width="160" height="152" rx="12" fill="#FFFFFF" stroke="#D97706" stroke-width="1.8" />
+          <circle cx="814" cy="42" r="13" fill="#D97706" /><text x="814" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">5</text>
+          <text x="834" y="46" font-size="13.5" font-weight="700" fill="#0F172A">再平衡与查日历</text>
+          <text x="800" y="74" font-size="11.5" fill="#475569">首页看 80/10/10 偏离</text>
+          <text x="800" y="93" font-size="11.5" fill="#475569">提醒，日历页查淡季</text>
+          <text x="800" y="114" font-size="11.5" font-weight="700" fill="#B45309">下笔定投优先补买</text>
+          <text x="800" y="133" font-size="11.5" font-weight="700" fill="#B45309">低配支柱与淡季月</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapter 3 -->
+    <section class="chapter" id="ch3">
+      <div class="chapter-head">
+        <div class="chapter-num">3</div>
+        <div>
+          <h2>四大网页页面解剖图（点击切换查看）</h2>
+          <p class="chapter-sub">把网页里所有板块、按钮和交互提示按真实位置编号标注</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-portfolio">🕊️ 页面1：持仓与财务自由</button>
+        <button class="tab-btn" data-tab="tab-screener">🎯 页面2：三引擎选股页</button>
+        <button class="tab-btn" data-tab="tab-calendar">📅 页面3：分红现金流日历</button>
+        <button class="tab-btn" data-tab="tab-dictionary">📖 页面4：指标与公式字典</button>
+      </div>
+
+      <!-- Tab 1 -->
+      <div class="tab-panel active" id="tab-portfolio">
+        <div class="diagram-box">
+          <div class="diagram-title">
+            <span>图 3A · 侧边栏（双进度条）+ 「🕊️ 持仓与财务自由」主看板解剖图</span>
+            <span class="badge badge-teal">默认首页</span>
+          </div>
+          <svg viewBox="0 0 960 580" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="8" y="8" width="944" height="564" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+            <rect x="8" y="8" width="944" height="28" rx="12" fill="#E2E8F0" />
+            <text x="480" y="26" text-anchor="middle" font-size="11.5" fill="#475569">http://localhost:8501 — 🕊️ 个人持仓与财务自由追踪</text>
+
+            <!-- Sidebar -->
+            <rect x="8" y="36" width="212" height="536" fill="#F1F5F9" stroke="#CBD5E1" />
+            <text x="22" y="62" font-size="13.5" font-weight="700" fill="#0F172A">🕊️ 红利财务自由系统</text>
+            <rect x="18" y="76" width="192" height="102" rx="8" fill="#FFFFFF" stroke="#0F766E" />
+            <text x="28" y="96" font-size="11.5" font-weight="700" fill="#0F766E">● 🕊️ 持仓与财务自由</text>
+            <text x="28" y="116" font-size="11.5" fill="#475569">○ 🎯 长期红利选股</text>
+            <text x="28" y="136" font-size="11.5" fill="#475569">○ 📅 分红现金流日历</text>
+            <text x="28" y="156" font-size="11.5" fill="#4F46E5">○ 📖 指标与公式数据字典</text>
+            <circle cx="198" cy="84" r="10" fill="#0F766E" /><text x="198" y="88" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">①</text>
+
+            <rect x="18" y="190" width="192" height="58" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="28" y="210" font-size="11" fill="#64748B">USD/CNY 实时汇率</text>
+            <text x="28" y="232" font-size="15" font-weight="700" fill="#0F172A">6.6779</text>
+            <rect x="150" y="214" width="46" height="22" rx="5" fill="#E2E8F0" /><text x="173" y="229" text-anchor="middle" font-size="10.5" fill="#334155">刷新</text>
+
+            <rect x="18" y="260" width="192" height="114" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="28" y="280" font-size="11" font-weight="700" fill="#0F766E">口径一 · 纯股息自由度</text>
+            <rect x="28" y="288" width="170" height="7" rx="3" fill="#E2E8F0" /><rect x="28" y="288" width="44" height="7" rx="3" fill="#0F766E" />
+            <text x="28" y="324" font-size="11" font-weight="700" fill="#4F46E5">口径二 · 含成长 4% SWR</text>
+            <rect x="28" y="332" width="170" height="7" rx="3" fill="#E2E8F0" /><rect x="28" y="332" width="76" height="7" rx="3" fill="#4F46E5" />
+            <text x="28" y="358" font-size="10" fill="#64748B">实时对比纯股息与综合自由度</text>
+
+            <rect x="18" y="388" width="192" height="62" rx="8" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="28" y="410" font-size="11" font-weight="700" fill="#0F172A">🗄️ 本地 SQLite 缓存状态</text>
+            <text x="28" y="430" font-size="10.5" fill="#475569">库体积 / 持仓笔数 / 缓存量</text>
+
+            <!-- Hero Dual Freedom -->
+            <rect x="236" y="48" width="210" height="156" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+            <path d="M272,150 A68,68 0 0,1 408,150" fill="none" stroke="#E2E8F0" stroke-width="13" stroke-linecap="round" />
+            <path d="M272,150 A68,68 0 0,1 320,90" fill="none" stroke="#0F766E" stroke-width="13" stroke-linecap="round" />
+            <text x="340" y="146" text-anchor="middle" font-size="19" font-weight="700" fill="#0F172A">16.9%</text>
+            <text x="340" y="172" text-anchor="middle" font-size="11" fill="#64748B">口径一：纯股息自由度</text>
+
+            <rect x="458" y="48" width="480" height="156" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="472" y="72" font-size="12" font-weight="700" fill="#0F172A">6大核心 KPI + 双口径自由进度条</text>
+            <text x="472" y="96" font-size="11.5" fill="#334155">总资产市值 | 口径一：纯税后年股息 | 口径二：综合被动年收入(含成长SWR)</text>
+            <text x="472" y="118" font-size="11.5" fill="#334155">加权现价股息率 | 加权成本股息率(YoC) | 距纯股息自由还需增资</text>
+            <rect x="472" y="136" width="218" height="24" rx="6" fill="#CCFBF1" /><text x="581" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">口径一纯股息进度条</text>
+            <rect x="704" y="136" width="218" height="24" rx="6" fill="#EEF2FF" /><text x="813" y="152" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4F46E5">口径二含4% SWR进度条</text>
+            <circle cx="928" cy="58" r="10" fill="#0F766E" /><text x="928" y="62" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">②</text>
+
+            <!-- 80/10/10 Rebalance Block -->
+            <rect x="236" y="216" width="702" height="118" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+            <text x="252" y="238" font-size="12.5" font-weight="700" fill="#0F766E">⚖️ 三支柱资产配置与再平衡提醒 (默认 80% / 10% / 10%)</text>
+            <rect x="252" y="250" width="290" height="72" rx="7" fill="#FFFFFF" stroke="#CBD5E1" />
+            <rect x="276" y="266" width="18" height="42" fill="#0F766E" /><rect x="298" y="262" width="18" height="46" fill="#64748B" />
+            <rect x="348" y="294" width="18" height="14" fill="#0F766E" /><rect x="370" y="298" width="18" height="10" fill="#64748B" />
+            <rect x="420" y="302" width="18" height="6" fill="#0F766E" /><rect x="442" y="298" width="18" height="10" fill="#64748B" />
+            <text x="396" y="276" font-size="10.5" fill="#475569">实际 vs 目标对比柱图</text>
+
+            <rect x="556" y="250" width="366" height="72" rx="7" fill="#FEF3C7" stroke="#F59E0B" />
+            <text x="570" y="272" font-size="11.5" font-weight="700" fill="#92400E">🔔 自动偏离再平衡提示（超 ±3% 触发）：</text>
+            <text x="570" y="292" font-size="11" fill="#78350F">明确指出哪一类低于目标配比、下一笔新增定投</text>
+            <text x="570" y="309" font-size="11" fill="#78350F">应该优先补买哪个仓位（目标差额约 ¥XX,XXX）。</text>
+            <circle cx="928" cy="226" r="10" fill="#D97706" /><text x="928" y="230" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">③</text>
+
+            <!-- Holdings CRUD & Live Preview -->
+            <rect x="236" y="346" width="702" height="122" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="252" y="368" font-size="12.5" font-weight="700" fill="#0F172A">➕ 添加新持仓（含资产分类 + 实时「股数×价格」总金额预览） / 📋 持仓明细（含投入成本与分类）</text>
+            <rect x="252" y="380" width="670" height="26" rx="6" fill="#EFF6FF" stroke="#0284C7" />
+            <text x="264" y="397" font-size="11" font-weight="700" fill="#0369A1">💰 实时预览：预计买入总金额 ¥XX,XXX.XX（约 X.XX 万元）｜ 美股自动按汇率折合人民币</text>
+            <rect x="252" y="416" width="670" height="20" rx="4" fill="#F1F5F9" />
+            <text x="260" y="430" font-size="10" font-weight="700" fill="#334155">市场 | 资产分类 | 代码 | 名称 | 股数 | 成本价 | 现价 | 投入成本(¥) | 市值(¥) | 税档 | 距降税(天) | YoC | 年净股息</text>
+            <text x="260" y="452" font-size="10" fill="#475569">CN | A股红利低波 | 600900.SH | 长江电力 | 3000 | 24.50 | 30.30 | ¥73,500 | ¥90,900 | 0%免税 | 0 | 3.84% | ¥2,820</text>
+            <circle cx="928" cy="356" r="10" fill="#0284C7" /><text x="928" y="360" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">④</text>
+
+            <!-- Bottom Simulator & Settings -->
+            <rect x="236" y="480" width="702" height="80" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5" />
+            <text x="252" y="502" font-size="12.5" font-weight="700" fill="#4F46E5">🚀 30年复利推演器 + 三支柱目标配比 &amp; 成长仓 SWR 设置区</text>
+            <text x="252" y="523" font-size="11" fill="#334155">可修改：年生活费 / 每年定投 / 股息增长率 / 通胀率 / A股红利(80%) / 美股贵族(10%) / 美股成长(10%) / 偏离阈值(±3%) / SWR(4%)</text>
+            <text x="252" y="543" font-size="11" font-weight="700" fill="#0F766E">点击「💾 保存以上财务自由参数」永久写入数据库</text>
+            <circle cx="928" cy="490" r="10" fill="#4F46E5" /><text x="928" y="494" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">⑤</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tab 2 -->
+      <div class="tab-panel" id="tab-screener">
+        <div class="diagram-box">
+          <div class="diagram-title">
+            <span>图 3B · 「🎯 长期红利与优质成长选股」三引擎解剖图</span>
+            <span class="badge badge-indigo">三引擎 + 双轨</span>
+          </div>
+          <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="8" y="8" width="944" height="524" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+            <text x="28" y="40" font-size="16" font-weight="700" fill="#0F172A">🎯 长期红利与优质成长选股引擎 (A股 + 美股)</text>
+
+            <!-- 3 Main Tabs -->
+            <rect x="28" y="54" width="180" height="30" rx="6" fill="#F1F5F9" stroke="#CBD5E1" /><text x="118" y="74" text-anchor="middle" font-size="12" fill="#475569">🇨🇳 A股红利低波选股</text>
+            <rect x="216" y="54" width="180" height="30" rx="6" fill="#F1F5F9" stroke="#CBD5E1" /><text x="306" y="74" text-anchor="middle" font-size="12" fill="#475569">🇺🇸 美股股息贵族选股</text>
+            <rect x="404" y="54" width="210" height="30" rx="6" fill="#4F46E5" /><text x="509" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#FFF">🚀 US 美股优质成长选股</text>
+            <circle cx="626" cy="64" r="10" fill="#4F46E5" /><text x="626" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">①</text>
+
+            <!-- Sub-tracks -->
+            <rect x="28" y="96" width="896" height="42" rx="8" fill="#EEF2FF" stroke="#818CF8" />
+            <rect x="42" y="104" width="265" height="26" rx="6" fill="#4F46E5" /><text x="174" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFF">🏰 轨道 A：美股优质护城河个股筛选</text>
+            <rect x="318" y="104" width="265" height="26" rx="6" fill="#FFFFFF" stroke="#818CF8" /><text x="450" y="121" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">📦 轨道 B：美股核心 ETF 横向对比池</text>
+            <text x="604" y="121" font-size="11" fill="#3730A3">双轨各自配备「增量更新 / 强制刷新 / 手动加Ticker」</text>
+            <circle cx="914" cy="108" r="10" fill="#0F766E" /><text x="914" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">②</text>
+
+            <!-- Rule panel -->
+            <rect x="28" y="148" width="896" height="44" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="44" y="175" font-size="11.5" fill="#334155">⚙️ 折叠式规则面板：ROE/ROIC≥15% · 营收/FCF增速≥8% · PE/PEG切换 · D/E≤150% · FCF&gt;0 · 最大回撤≤35% · <tspan font-weight="700" fill="#4F46E5">🛡️金融巨头特判开关(保护BRK-B)</tspan></text>
+            <circle cx="914" cy="160" r="10" fill="#0284C7" /><text x="914" y="164" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">③</text>
+
+            <!-- Track A vs Track B preview -->
+            <rect x="28" y="204" width="440" height="202" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="44" y="226" font-size="12" font-weight="700" fill="#0F172A">🏰 轨道 A 表格与质量雷达（含中英文名）</text>
+            <rect x="44" y="236" width="408" height="20" rx="4" fill="#F1F5F9" />
+            <text x="50" y="250" font-size="10" font-weight="700" fill="#334155">代码 | 中文名 | 质量分 | ROE | 营收CAGR | 股息+回购=股东总收益 | PE/PEG</text>
+            <text x="50" y="272" font-size="10" fill="#0F766E" font-weight="700">MSFT | 微软 | 81.4 | 34.2% | 14.0% | 0.89% + 0.65% = 1.54% | 23.0 / 1.45</text>
+            <text x="50" y="292" font-size="10" fill="#4F46E5" font-weight="700">BRK-B | 伯克希尔 | 70.5 | 10.6% | 9.0% | (金融特判 PB≤1.8 通过)</text>
+            <text x="50" y="316" font-size="10" fill="#64748B">• 缺失 PEG 时自动显示 N/A 并按有效维度权重归一化，绝不报错</text>
+            <text x="50" y="336" font-size="10" fill="#64748B">• 勾选「显示全部」可查看每只淘汰原因</text>
+            <text x="50" y="362" font-size="10.5" font-weight="700" fill="#0369A1">注：美股股息贵族表同样已新增「中文名称」与中文「板块」列！</text>
+            <circle cx="456" cy="214" r="10" fill="#0F766E" /><text x="456" y="218" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">④</text>
+
+            <rect x="484" y="204" width="440" height="202" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="500" y="226" font-size="12" font-weight="700" fill="#0F172A">📦 轨道 B 核心 ETF 横向对比（无淘汰线）</text>
+            <rect x="500" y="236" width="408" height="20" rx="4" fill="#F1F5F9" />
+            <text x="506" y="250" font-size="10" font-weight="700" fill="#334155">代码 | 中文名 | 费率 | 1/3/5年年化 | 夏普 | 3年回撤 | 3年分位(%)</text>
+            <text x="506" y="272" font-size="10" fill="#0369A1" font-weight="700">QQQ | 纳指100ETF | 0.18% | 19%/22%/17% | 0.92 | 32% | 66.7% 中性</text>
+            <text x="506" y="292" font-size="10" fill="#D97706">VOO | 标普500ETF | 0.03% | 16%/18%/15% | 0.98 | 24% | 77.9% 高位≥75%</text>
+            <rect x="500" y="314" width="180" height="72" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="590" y="346" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F766E">收益 vs 回撤散点图</text>
+            <text x="590" y="366" text-anchor="middle" font-size="10" fill="#64748B">越靠左上角性价比越高</text>
+            <rect x="694" y="314" width="214" height="72" rx="6" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="801" y="346" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">3年历史价格分位条形图</text>
+            <text x="801" y="366" text-anchor="middle" font-size="10" fill="#64748B">≤30%低估多买 / ≥75%慢买</text>
+
+            <!-- Quick Add -->
+            <rect x="28" y="420" width="896" height="94" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" />
+            <text x="44" y="444" font-size="12.5" font-weight="700" fill="#0F766E">✅ 一键建仓区（三引擎均配有实时「股数 × 价格」计算条，自动归类所属支柱）</text>
+            <rect x="44" y="456" width="864" height="26" rx="5" fill="#EFF6FF" stroke="#0284C7" />
+            <text x="56" y="473" font-size="11" font-weight="700" fill="#0369A1">💰 预计买入总金额：$4,416.00（按汇率折合 ¥29,489.61，约 2.95 万元）｜ 从轨道A/B入仓自动归入「美股-优质成长」</text>
+            <circle cx="914" cy="432" r="10" fill="#0F766E" /><text x="914" y="436" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">⑤</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tab 3 -->
+      <div class="tab-panel" id="tab-calendar">
+        <div class="diagram-box">
+          <div class="diagram-title">
+            <span>图 3C · 「📅 分红现金流日历」页面解剖图</span>
+            <span class="badge badge-amber">月度现金流</span>
+          </div>
+          <svg viewBox="0 0 960 390" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="8" y="8" width="944" height="374" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+            <text x="28" y="40" font-size="16" font-weight="700" fill="#0F172A">📅 月度分红现金流日历</text>
+
+            <rect x="28" y="54" width="215" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" /><text x="40" y="75" font-size="11" fill="#64748B">月均税后分红</text><text x="40" y="97" font-size="15" font-weight="700" fill="#0F172A">¥1,688</text>
+            <rect x="255" y="54" width="215" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" /><text x="267" y="75" font-size="11" fill="#64748B">峰值月份</text><text x="267" y="97" font-size="15" font-weight="700" fill="#0F766E">7月 (¥7,400)</text>
+            <rect x="482" y="54" width="215" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" /><text x="494" y="75" font-size="11" fill="#64748B">低谷月份</text><text x="494" y="97" font-size="15" font-weight="700" fill="#D97706">2月 (¥180)</text>
+            <rect x="709" y="54" width="215" height="54" rx="8" fill="#F8FAFC" stroke="#CBD5E1" /><text x="721" y="75" font-size="11" fill="#64748B">覆盖月度支出月份</text><text x="721" y="97" font-size="15" font-weight="700" fill="#0284C7">1 / 12 个月</text>
+
+            <rect x="28" y="120" width="896" height="150" rx="10" fill="#F8FAFC" stroke="#CBD5E1" />
+            <text x="44" y="142" font-size="12" font-weight="700" fill="#0F172A">未来12个月税后现金流分布（绿=A股，蓝=美股，红虚线=月度生活支出线）</text>
+            <line x1="56" y1="178" x2="890" y2="178" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="6,4" />
+            <text x="750" y="170" font-size="10.5" font-weight="700" fill="#DC2626">月度生活支出线</text>
+            <rect x="80" y="232" width="30" height="16" fill="#0284C7" /><text x="95" y="262" text-anchor="middle" font-size="10" fill="#475569">1月</text>
+            <rect x="148" y="236" width="30" height="12" fill="#0284C7" /><text x="163" y="262" text-anchor="middle" font-size="10" fill="#475569">2月</text>
+            <rect x="216" y="210" width="30" height="38" fill="#0284C7" /><text x="231" y="262" text-anchor="middle" font-size="10" fill="#475569">3月</text>
+            <rect x="284" y="232" width="30" height="16" fill="#0284C7" /><text x="299" y="262" text-anchor="middle" font-size="10" fill="#475569">4月</text>
+            <rect x="352" y="204" width="30" height="30" fill="#0F766E" /><rect x="352" y="234" width="30" height="14" fill="#0284C7" /><text x="367" y="262" text-anchor="middle" font-size="10" fill="#475569">5月</text>
+            <rect x="420" y="188" width="30" height="28" fill="#0F766E" /><rect x="420" y="216" width="30" height="32" fill="#0284C7" /><text x="435" y="262" text-anchor="middle" font-size="10" fill="#475569">6月</text>
+            <rect x="488" y="156" width="30" height="76" fill="#0F766E" /><rect x="488" y="232" width="30" height="16" fill="#0284C7" /><text x="503" y="262" text-anchor="middle" font-size="10" font-weight="700" fill="#0F766E">7月</text>
+            <rect x="556" y="232" width="30" height="16" fill="#0284C7" /><text x="571" y="262" text-anchor="middle" font-size="10" fill="#475569">8月</text>
+            <rect x="624" y="210" width="30" height="38" fill="#0284C7" /><text x="639" y="262" text-anchor="middle" font-size="10" fill="#475569">9月</text>
+            <rect x="692" y="232" width="30" height="16" fill="#0284C7" /><text x="707" y="262" text-anchor="middle" font-size="10" fill="#475569">10月</text>
+            <rect x="760" y="220" width="30" height="14" fill="#0F766E" /><rect x="760" y="234" width="30" height="14" fill="#0284C7" /><text x="775" y="262" text-anchor="middle" font-size="10" fill="#475569">11月</text>
+            <rect x="828" y="210" width="30" height="38" fill="#0284C7" /><text x="843" y="262" text-anchor="middle" font-size="10" fill="#475569">12月</text>
+
+            <rect x="28" y="282" width="440" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="44" y="304" font-size="12" font-weight="700" fill="#0F172A">📊 持仓月度现金流矩阵</text>
+            <text x="44" y="328" font-size="11" fill="#475569">逐只展示 1~12 月预计税后到账金额（CNY）</text>
+            <text x="44" y="348" font-size="10.5" fill="#64748B">成长股附带的微量股息也会自动计入现金流</text>
+
+            <rect x="484" y="282" width="440" height="82" rx="10" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="500" y="304" font-size="12" font-weight="700" fill="#0F172A">🗓️ 近期派息与除息记录明细</text>
+            <text x="500" y="328" font-size="11" fill="#475569">列出各持仓除权除息日、派息日与税后估算到账</text>
+            <text x="500" y="348" font-size="10.5" fill="#64748B">按近两年真实派息月份权重预测全年节奏</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Tab 4 -->
+      <div class="tab-panel" id="tab-dictionary">
+        <div class="diagram-box">
+          <div class="diagram-title">
+            <span>图 3D · 「📖 指标与公式数据字典」页面解剖图</span>
+            <span class="badge badge-indigo">随时查阅</span>
+          </div>
+          <svg viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+            <rect x="8" y="8" width="944" height="304" rx="12" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+            <text x="28" y="40" font-size="16" font-weight="700" fill="#0F172A">📖 指标与公式数据字典（内置 26 项指标与公式）</text>
+            <rect x="28" y="54" width="560" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" /><text x="42" y="75" font-size="12" fill="#64748B">🔍 搜索指标名称或关键字（如：股东总收益率、PEG、夏普、SWR、80/10/10）</text>
+            <rect x="600" y="54" width="324" height="32" rx="7" fill="#F8FAFC" stroke="#CBD5E1" /><text x="614" y="75" font-size="12" fill="#334155">按模块分类筛选：全部分类 (5大分类) ▼</text>
+
+            <rect x="28" y="100" width="440" height="114" rx="10" fill="#F8FAFC" stroke="#0F766E" />
+            <text x="44" y="124" font-size="13" font-weight="700" fill="#0F766E">📚 指标精讲与 LaTeX 公式卡片</text>
+            <text x="44" y="148" font-size="11.5" fill="#334155">• 大白话含义 + 数学公式展示</text>
+            <text x="44" y="168" font-size="11.5" fill="#334155">• 数据来源 + 系统默认门槛/豁免说明</text>
+            <text x="44" y="188" font-size="11.5" fill="#334155">• 推荐配置范围 + 常见避坑提示</text>
+
+            <rect x="484" y="100" width="440" height="114" rx="10" fill="#F8FAFC" stroke="#0284C7" />
+            <text x="500" y="124" font-size="13" font-weight="700" fill="#0369A1">📋 全部指标速查总表</text>
+            <text x="500" y="148" font-size="11.5" fill="#334155">一表纵览全部 26 项指标的简明公式与阈值</text>
+            <text x="500" y="168" font-size="11.5" fill="#334155">支持按关键词实时过滤并点击排序</text>
+
+            <rect x="28" y="226" width="896" height="70" rx="10" fill="#EEF2FF" stroke="#4F46E5" />
+            <text x="44" y="250" font-size="13" font-weight="700" fill="#4F46E5">🧮 常用红利公式实时验算器（折叠面板）</text>
+            <text x="44" y="272" font-size="11.5" fill="#334155">输入现价、买入成本、每股分红、股数与持有天数 → 立刻试算适用红利税档位、税后现价股息率、税后 YoC 与年/月净到手金额。</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4 -->
+    <section class="chapter" id="ch4">
+      <div class="chapter-head">
+        <div class="chapter-num">4</div>
+        <div>
+          <h2>三大选股引擎算法拆解</h2>
+          <p class="chapter-sub">红利低波看“稳态派息与低波动”，优质成长看“护城河回报、股东总收益与安全边际”</p>
+        </div>
+      </div>
+
+      <h3>4.1 引擎 1 &amp; 引擎 2：A股红利低波 + 美股股息贵族（五维打分 + 四象限挑股）</h3>
+      <p>
+        这两个红利引擎通过「股息率 (25%) + 分红持续性 (20%) + ROE与盈利 (20%) + 安全垫与现金流 (15%) + 低估值与低波 (20%)」给通过硬门槛的股票打出 0~100 分（S/A/B/C 级），并用 <strong>银行/保险/REITs/ETF 科学豁免</strong> 避免误杀金融蓝筹。
+      </p>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 4 · 红利低波「风险收益散点图」四象限实战选股法</span>
+          <span class="badge badge-teal">引擎 1 &amp; 2</span>
+        </div>
+        <svg viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="70" y="20" width="420" height="122" fill="#F0FDFA" stroke="#CCFBF1" />
+          <rect x="490" y="20" width="420" height="122" fill="#FFFBEB" stroke="#FDE68A" />
+          <rect x="70" y="142" width="420" height="122" fill="#EFF6FF" stroke="#DBEAFE" />
+          <rect x="490" y="142" width="420" height="122" fill="#FEF2F2" stroke="#FECACA" />
+          <line x1="70" y1="264" x2="910" y2="264" stroke="#334155" stroke-width="2" />
+          <line x1="70" y1="20" x2="70" y2="264" stroke="#334155" stroke-width="2" />
+          <line x1="490" y1="20" x2="490" y2="264" stroke="#94A3B8" stroke-dasharray="5,5" />
+          <line x1="70" y1="142" x2="910" y2="142" stroke="#94A3B8" stroke-dasharray="5,5" />
+
+          <text x="90" y="48" font-size="14" font-weight="700" fill="#0F766E">💎 左上角：黄金红利低波区（最优先买）</text>
+          <text x="90" y="68" font-size="11.5" fill="#115E59">股息高、波动低，如大型银行/高速/优质红利ETF</text>
+          <text x="510" y="48" font-size="14" font-weight="700" fill="#B45309">⚠️ 右上角：高波周期/陷阱警惕区</text>
+          <text x="510" y="68" font-size="11.5" fill="#78350F">股息看起来高但振幅大，防周期见顶或业绩暴雷</text>
+          <text x="90" y="170" font-size="14" font-weight="700" fill="#0369A1">🛡️ 左下角：低波稳健区（等回调加仓）</text>
+          <text x="90" y="190" font-size="11.5" fill="#075985">业务稳但近期涨多了导致现价股息率偏低</text>
+          <text x="510" y="170" font-size="14" font-weight="700" fill="#DC2626">❌ 右下角：低息高波淘汰区</text>
+          <text x="510" y="190" font-size="11.5" fill="#991B1B">分红少且波动剧烈，不符合长期红利定位</text>
+
+          <circle cx="190" cy="102" r="20" fill="#0F766E" opacity="0.88" /><text x="190" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#FFF">红利核心</text>
+          <circle cx="670" cy="98" r="14" fill="#D97706" opacity="0.82" /><text x="670" y="122" text-anchor="middle" font-size="10" fill="#92400E">强周期资源</text>
+          <circle cx="220" cy="222" r="15" fill="#0284C7" opacity="0.82" /><text x="220" y="248" text-anchor="middle" font-size="10" fill="#0369A1">稳健蓝筹</text>
+
+          <text x="490" y="288" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">年化波动率 (%)（越往左越稳） →</text>
+          <text x="24" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" transform="rotate(-90 24 142)">股息率 TTM (%) →</text>
+        </svg>
+      </div>
+
+      <h3>4.2 引擎 3：🚀 US 美股优质成长选股（双轨并行拆解）</h3>
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 5 · 「US 美股优质成长」轨道 A（护城河个股）+ 轨道 B（核心 ETF）原理图</span>
+          <span class="badge badge-indigo">引擎 3 · 全新</span>
+        </div>
+        <svg viewBox="0 0 960 350" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <!-- Track A -->
+          <rect x="14" y="16" width="570" height="318" rx="12" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.8" />
+          <rect x="14" y="16" width="570" height="36" rx="12" fill="#4F46E5" />
+          <text x="299" y="39" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFF">🏰 轨道 A：美股优质护城河个股（30只默认池 + 手动添加）</text>
+
+          <text x="30" y="76" font-size="12" font-weight="700" fill="#0F172A">1. 硬性底线过滤（不要求股息率，防泡沫接盘）：</text>
+          <text x="30" y="96" font-size="11.5" fill="#475569">• 资本回报：ROE / ROIC ≥ 15%　　• 内生增速：营收或 FCF 3~5年 CAGR ≥ 8%</text>
+          <text x="30" y="114" font-size="11.5" fill="#475569">• 估值安全：PE ≤ 35 或 PEG ≤ 2.0（可切换）　• 财务健康：D/E ≤ 150% 且 FCF &gt; 0</text>
+          <text x="30" y="132" font-size="11.5" fill="#475569">• 相对抗跌：年化波动率 ≤ 40% 且 最大回撤 ≤ 35%</text>
+
+          <rect x="28" y="146" width="540" height="62" rx="8" fill="#EEF2FF" stroke="#818CF8" />
+          <text x="40" y="166" font-size="12" font-weight="700" fill="#3730A3">🛡️ 金融/控股巨头特判开关（默认开启 · 专为伯克希尔 BRK-B 与保险/银行设计）：</text>
+          <text x="40" y="185" font-size="11" fill="#3730A3">豁免 D/E 与 FCF&gt;0 限制；用「PB ≤ 1.8 或 ROE ≥ 10%」替代严苛 PE，并自动修复</text>
+          <text x="40" y="200" font-size="11" fill="#3730A3">yfinance 对 BRK-B priceToBook 缩小1500倍的接口异常，避免误杀。</text>
+
+          <rect x="28" y="220" width="540" height="98" rx="8" fill="#F0FDFA" stroke="#0F766E" />
+          <text x="40" y="241" font-size="12" font-weight="700" fill="#0F766E">📊 100分制质量评分 + 缺失指标自动归一化（PEG缺失绝不崩溃）：</text>
+          <text x="40" y="261" font-size="11" fill="#115E59">• 护城河 ROE/ROIC (25%) ＋ 内生增速 (25%) ＋ 估值安全边际 (20%) ＋ 抗回撤 (15%)</text>
+          <text x="40" y="280" font-size="11" font-weight="700" fill="#0F766E">• 隐形分红「股东总收益率」(15%) = TTM股息率 + 股票净回购率（缺失回购自动记 0%）</text>
+          <text x="40" y="299" font-size="11" fill="#475569">若某标的部分字段返回 N/A，引擎会自动只用有效维度重新把权重归一化到 100%！</text>
+
+          <!-- Track B -->
+          <rect x="602" y="16" width="344" height="318" rx="12" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+          <rect x="602" y="16" width="344" height="36" rx="12" fill="#0284C7" />
+          <text x="774" y="39" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFF">📦 轨道 B：9只核心 ETF 对比池</text>
+
+          <text x="618" y="76" font-size="12" font-weight="700" fill="#0369A1">• 零淘汰规则：全部展示横向比较</text>
+          <text x="618" y="96" font-size="11.5" fill="#475569">覆盖 QQQ / QQQM / VOO / SPY / SCHG /</text>
+          <text x="618" y="114" font-size="11.5" fill="#475569">VGT / QUAL / SMH / VUG，支持自添新ETF</text>
+
+          <rect x="618" y="130" width="312" height="84" rx="8" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="630" y="152" font-size="11.5" font-weight="700" fill="#0F172A">核心对比指标：</text>
+          <text x="630" y="171" font-size="11" fill="#475569">• 管理费率 (%) 与 TTM 股息率 (%)</text>
+          <text x="630" y="189" font-size="11" fill="#475569">• 近 1 / 3 / 5 年年化收益率 (CAGR)</text>
+          <text x="630" y="206" font-size="11" fill="#475569">• 3年夏普比率、3年最大回撤与组合 PE</text>
+
+          <rect x="618" y="226" width="312" height="92" rx="8" fill="#FFFBEB" stroke="#F59E0B" />
+          <text x="630" y="248" font-size="11.5" font-weight="700" fill="#92400E">🎯 3年历史价格分位数（择时辅助）：</text>
+          <text x="630" y="268" font-size="11" fill="#115E59">• ≤ 30%：低位区间（适合加大定投）</text>
+          <text x="630" y="286" font-size="11" fill="#475569">• 30%~75%：中性区间（按节奏正常投）</text>
+          <text x="630" y="304" font-size="11" fill="#DC2626">• ≥ 75%：高位区间（注意分批慢买）</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapter 5 -->
+    <section class="chapter" id="ch5">
+      <div class="chapter-head">
+        <div class="chapter-num">5</div>
+        <div>
+          <h2>80/10/10 再平衡、双口径财务自由与红利税逻辑</h2>
+          <p class="chapter-sub">把“股息现金流”与“成长资产复利”同时量化进你的财务自由进度条</p>
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 6 · A股三档红利税、美股预扣税与 YoC 成本股息率原理</span>
+          <span class="badge badge-amber">精准算税</span>
+        </div>
+        <svg viewBox="0 0 960 210" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <rect x="14" y="14" width="540" height="182" rx="12" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="30" y="40" font-size="13.5" font-weight="700" fill="#0F172A">🇨🇳 A股差别化红利税（按每笔持仓的「建仓日期」计算）</text>
+          <rect x="30" y="58" width="142" height="68" rx="8" fill="#FEE2E2" stroke="#DC2626" />
+          <text x="101" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#991B1B">0 ~ 30 天</text>
+          <text x="101" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#DC2626">扣税 20%</text>
+          <rect x="188" y="58" width="170" height="68" rx="8" fill="#FEF3C7" stroke="#D97706" />
+          <text x="273" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#92400E">31 ~ 365 天</text>
+          <text x="273" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#D97706">扣税 10%</text>
+          <rect x="374" y="58" width="164" height="68" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="2" />
+          <text x="456" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#115E59">&gt; 365 天 (超1年)</text>
+          <text x="456" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="#0F766E">0% 免税!</text>
+          <text x="30" y="154" font-size="11.5" fill="#334155">• 美股默认按 W-8BEN 扣 <tspan font-weight="700" fill="#0284C7">10%</tspan>（支持单只覆盖）</text>
+          <text x="30" y="176" font-size="11.5" fill="#0F766E" font-weight="700">• 「距降税(天)」提醒你还有几天能进入下一低税档位</text>
+
+          <rect x="572" y="14" width="374" height="182" rx="12" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+          <text x="590" y="40" font-size="13.5" font-weight="700" fill="#0F766E">💡 成本股息率 (YoC) vs 现价股息率</text>
+          <text x="590" y="66" font-size="11.5" fill="#334155">例：2年前 ¥20 买入，现价涨到 ¥30，税后分红 ¥1.20：</text>
+          <rect x="590" y="82" width="160" height="66" rx="8" fill="#FFFFFF" stroke="#94A3B8" />
+          <text x="670" y="104" text-anchor="middle" font-size="11.5" fill="#64748B">现价股息率</text>
+          <text x="670" y="130" text-anchor="middle" font-size="18" font-weight="700" fill="#475569">4.0%</text>
+          <rect x="766" y="82" width="162" height="66" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8" />
+          <text x="847" y="104" text-anchor="middle" font-size="11.5" font-weight="700" fill="#115E59">成本股息率 (YoC)</text>
+          <text x="847" y="130" text-anchor="middle" font-size="18" font-weight="700" fill="#0F766E">6.0%</text>
+          <text x="590" y="174" font-size="11" font-weight="700" fill="#0F766E">拿住分红成长股，你的成本回报率 YoC 会越滚越高</text>
+        </svg>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 7 · 80/10/10 三支柱偏离再平衡 + 双口径自由度 + 30年复利交叉图</span>
+          <span class="badge badge-indigo">v2.0 升级核心</span>
+        </div>
+        <svg viewBox="0 0 960 270" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <!-- Left: 80/10/10 + Dual Progress -->
+          <rect x="14" y="14" width="462" height="242" rx="12" fill="#F8FAFC" stroke="#CBD5E1" />
+          <text x="32" y="40" font-size="13.5" font-weight="700" fill="#0F172A">⚖️ 三支柱配比与双口径财务自由度</text>
+
+          <rect x="32" y="54" width="426" height="62" rx="8" fill="#FFFFFF" stroke="#0F766E" />
+          <text x="46" y="75" font-size="12" font-weight="700" fill="#0F766E">默认配比：A股红利 80% ／ 美股贵族 10% ／ 美股成长 10%</text>
+          <text x="46" y="96" font-size="11" fill="#475569">任一实际占比偏离目标超 ±3% → 自动提示下笔定投优先补买低配仓</text>
+
+          <rect x="32" y="128" width="426" height="52" rx="8" fill="#CCFBF1" stroke="#0F766E" />
+          <text x="46" y="149" font-size="12" font-weight="700" fill="#115E59">口径一（纯股息现金流自由度）</text>
+          <text x="46" y="168" font-size="11" fill="#115E59">= 全部持仓预期税后年股息 ÷ 年度生活支出（不卖股也能花的钱）</text>
+
+          <rect x="32" y="190" width="426" height="54" rx="8" fill="#EEF2FF" stroke="#4F46E5" />
+          <text x="46" y="211" font-size="12" font-weight="700" fill="#3730A3">口径二（含成长仓 4% SWR 综合自由度）</text>
+          <text x="46" y="230" font-size="11" fill="#3730A3">= (税后年股息 + 美股成长市值 × 4% SWR) ÷ 年度生活支出</text>
+
+          <!-- Right: 30Y Crossing Curve -->
+          <rect x="494" y="14" width="452" height="242" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.6" />
+          <text x="512" y="40" font-size="13.5" font-weight="700" fill="#0F766E">🚀 30年 DRIP 复利交叉曲线</text>
+          <line x1="536" y1="216" x2="914" y2="216" stroke="#475569" stroke-width="1.6" />
+          <line x1="536" y1="62" x2="536" y2="216" stroke="#475569" stroke-width="1.6" />
+          <path d="M536,158 Q720,146 908,130" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="6,4" />
+          <text x="792" y="120" font-size="10.5" font-weight="700" fill="#DC2626">通胀后年生活支出线</text>
+          <path d="M536,204 Q680,186 756,144 T908,68" fill="none" stroke="#0F766E" stroke-width="3" />
+          <path d="M536,204 Q680,186 756,144 T908,68 L908,216 L536,216 Z" fill="rgba(15,118,110,0.10)" />
+          <circle cx="758" cy="143" r="6.5" fill="#D97706" stroke="#FFF" stroke-width="2" />
+          <rect x="652" y="82" width="144" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" />
+          <text x="724" y="98" text-anchor="middle" font-size="10.5" font-weight="700" fill="#92400E">🎉 财务自由交叉年份</text>
+          <text x="724" y="112" text-anchor="middle" font-size="9.5" fill="#78350F">股息再投 + 年度定投复利</text>
+          <text x="725" y="238" text-anchor="middle" font-size="11" fill="#64748B">未来 0 ~ 30 年 →</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapter 6 -->
+    <section class="chapter" id="ch6">
+      <div class="chapter-head">
+        <div class="chapter-num">6</div>
+        <div>
+          <h2>实战演练：手握 150 万现金，按 80/10/10 体系一步步建仓</h2>
+          <p class="chapter-sub">从应急备用金预留、130 万按 80/10/10 分配，到网页沙盘试算与分批实盘记账</p>
+        </div>
+      </div>
+
+      <div class="callout callout-blue">
+        <span class="callout-icon">🧭</span>
+        <div>
+          <strong>工具定位提醒：</strong>本网站不自动连接券商下单，而是你的<strong>「量化选股雷达 + 150万沙盘试算器 + 再平衡校验仪」</strong>。先在网页用「拟建仓沙盘」把 150 万配成满意方案，再拿着清单到券商分批买入。
+        </div>
+      </div>
+
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 8 · 150 万现金「20万机动金 + 130万三支柱 (80% / 10% / 10%)」分配蓝图</span>
+          <span class="badge badge-teal">150万范例</span>
+        </div>
+        <svg viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <defs>
+            <marker id="arr150" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+              <path d="M0,0 L8,4 L0,8 Z" fill="#0F766E" />
+            </marker>
+          </defs>
+
+          <rect x="16" y="76" width="168" height="120" rx="12" fill="#0F172A" />
+          <text x="100" y="108" text-anchor="middle" font-size="12.5" fill="#94A3B8">待分配初始现金</text>
+          <text x="100" y="142" text-anchor="middle" font-size="24" font-weight="700" fill="#5EEAD4">¥150 万</text>
+          <text x="100" y="168" text-anchor="middle" font-size="11" fill="#CBD5E1">20万备用 + 130万入市</text>
+
+          <path d="M184,104 L232,48 L258,48" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr150)" />
+          <path d="M184,126 L258,126" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr150)" />
+          <path d="M184,148 L232,196 L258,196" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arr150)" />
+          <path d="M184,172 L232,250 L258,250" fill="none" stroke="#4F46E5" stroke-width="2" marker-end="url(#arr150)" />
+
+          <rect x="262" y="16" width="680" height="62" rx="10" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5" />
+          <text x="280" y="40" font-size="13.5" font-weight="700" fill="#92400E">🧱 现金安全垫（不入股市）：20 万</text>
+          <text x="280" y="62" font-size="11.5" fill="#78350F">放货币基金 / 国债逆回购（不录入股票持仓），保障生活应急与大跌抄底子弹，保证A股拿满1年免税不割肉。</text>
+
+          <rect x="262" y="90" width="680" height="66" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.8" />
+          <text x="280" y="114" font-size="13.5" font-weight="700" fill="#0F766E">🇨🇳 支柱一 · A股红利低波 (占130万的 80%) = 104 万</text>
+          <text x="280" y="138" font-size="11.5" fill="#115E59">分散 4~5 个低相关行业（水电/银行/煤炭/高速/家电，每只 ≤20万），长持 &gt;365天享 0% 红利税。</text>
+
+          <rect x="262" y="168" width="680" height="52" rx="10" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.6" />
+          <text x="280" y="191" font-size="13" font-weight="700" fill="#0369A1">🇺🇸 支柱二 · 美股股息贵族 (占130万的 10%) = 13 万 (约 $1.95 万)</text>
+          <text x="280" y="210" font-size="11.5" fill="#075985">配 SCHD + 医疗/月息REITs(如 O)，用季息与月息平滑 A股淡季（按 10% 预扣税测算）。</text>
+
+          <rect x="262" y="230" width="680" height="52" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.6" />
+          <text x="280" y="253" font-size="13" font-weight="700" fill="#4F46E5">🚀 支柱三 · 美股优质成长 (占130万的 10%) = 13 万 (约 $1.95 万)</text>
+          <text x="280" y="272" font-size="11.5" fill="#3730A3">配 1~2 只护城河龙头 (如 BRK-B/MSFT) 或核心 ETF (QQQM/VOO)，按 4% SWR 加速综合自由度。</text>
+
+          <rect x="16" y="292" width="926" height="30" rx="7" fill="#F1F5F9" stroke="#CBD5E1" />
+          <text x="479" y="311" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">⏱️ 130万权益仓建议分 4 批建仓（每批 25% ≈ 32.5万，间隔 1~2 个月，遇大幅回调可加速），切忌当天一把满仓！</text>
+        </svg>
+      </div>
+
+      <h3>6.1 示范分配明细表（教学示意口径，实盘以网页实时数据为准）</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>资产支柱 / 角色</th>
+            <th>分配金额</th>
+            <th>占130万权益比</th>
+            <th>税档</th>
+            <th>口径一：纯股息估算</th>
+            <th>口径二：综合被动贡献(含4% SWR)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>🇨🇳 A股 · 公用事业/银行/能源/交运 (4~5只)</strong></td>
+            <td>¥104 万</td>
+            <td>80.0%</td>
+            <td><span class="badge badge-teal">满1年 0%</span></td>
+            <td>~¥46,800/年（按 4.5% 净息）</td>
+            <td>¥46,800/年</td>
+          </tr>
+          <tr>
+            <td><strong>🇺🇸 美股 · 股息贵族 / 高息ETF / 月息REITs</strong></td>
+            <td>¥13 万</td>
+            <td>10.0%</td>
+            <td><span class="badge badge-blue">预扣 10%</span></td>
+            <td>~¥4,680/年（按 3.6% 净息）</td>
+            <td>¥4,680/年</td>
+          </tr>
+          <tr>
+            <td><strong>🚀 美股 · 优质成长股 / 核心ETF</strong></td>
+            <td>¥13 万</td>
+            <td>10.0%</td>
+            <td><span class="badge badge-indigo">成长仓</span></td>
+            <td>~¥650/年（微量股息 0.5%）</td>
+            <td>¥650 + ¥5,200 (13万×4% SWR)</td>
+          </tr>
+          <tr>
+            <td><strong>🧱 应急与抄底机动金（货基/逆回购）</strong></td>
+            <td>¥20 万</td>
+            <td>不计入股市</td>
+            <td>免税</td>
+            <td>不计入股息</td>
+            <td>不计入股票自由度</td>
+          </tr>
+          <tr>
+            <th>130万股票资产合计（另留20万现金）</th>
+            <th>¥130 万</th>
+            <th>100.0%</th>
+            <th>—</th>
+            <th><strong>~¥52,130/年 (月均 ¥4,344)</strong></th>
+            <th><strong>~¥57,330/年 (月均 ¥4,778)</strong></th>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>6.2 在网页里 6 步完成沙盘演练与分批落地</h3>
+      <div class="diagram-box">
+        <div class="diagram-title">
+          <span>图 9 · 网页内「沙盘建仓 → 三支柱体检 → 分批转实盘」6步操作流程图</span>
+          <span class="badge badge-blue">实操步骤</span>
+        </div>
+        <svg viewBox="0 0 960 220" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif">
+          <defs>
+            <marker id="arrS6" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+              <path d="M0,0 L7,3.5 L0,7 Z" fill="#0284C7" />
+            </marker>
+          </defs>
+          <rect x="14" y="14" width="286" height="82" rx="10" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.6" />
+          <text x="28" y="36" font-size="12.5" font-weight="700" fill="#0F766E">Step 1 · 设目标支出与 80/10/10</text>
+          <text x="28" y="56" font-size="11" fill="#334155">在首页底部设置年生活费、80/10/10 目标配比</text>
+          <text x="28" y="73" font-size="11" fill="#334155">与 4% SWR → 点「💾 保存以上财务自由参数」</text>
+
+          <line x1="302" y1="55" x2="332" y2="55" stroke="#0284C7" stroke-width="2" marker-end="url(#arrS6)" />
+
+          <rect x="336" y="14" width="286" height="82" rx="10" fill="#F8FAFC" stroke="#4F46E5" stroke-width="1.6" />
+          <text x="350" y="36" font-size="12.5" font-weight="700" fill="#4F46E5">Step 2 · 在三大引擎里各自挑标</text>
+          <text x="350" y="56" font-size="11" fill="#334155">分别更新 A股红利 / 美股贵族 / 美股优质成长</text>
+          <text x="350" y="73" font-size="11" fill="#334155">结合中文名、散点图与 ETF 分位数选出候选</text>
+
+          <line x1="624" y1="55" x2="654" y2="55" stroke="#0284C7" stroke-width="2" marker-end="url(#arrS6)" />
+
+          <rect x="658" y="14" width="286" height="82" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6" />
+          <text x="672" y="36" font-size="12.5" font-weight="700" fill="#0F766E">Step 3 · 看着实时金额建沙盘仓</text>
+          <text x="672" y="56" font-size="11" fill="#334155">调股数直到「💰预计买入总金额」接近目标</text>
+          <text x="672" y="73" font-size="11" font-weight="700" fill="#0F766E">账户先填「拟建仓沙盘」，一键加入试算</text>
+
+          <path d="M801,96 L801,114 L157,114 L157,126" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arrS6)" />
+
+          <rect x="14" y="130" width="286" height="78" rx="10" fill="#F8FAFC" stroke="#0F766E" stroke-width="1.6" />
+          <text x="28" y="152" font-size="12.5" font-weight="700" fill="#0F766E">Step 4 · 首页体检占比与自由度</text>
+          <text x="28" y="172" font-size="11" fill="#334155">确认 80/10/10 柱图无严重偏离、行业不扎堆</text>
+          <text x="28" y="189" font-size="11" fill="#334155">并核对口径一/二两个自由度是否符合预期</text>
+
+          <line x1="302" y1="169" x2="332" y2="169" stroke="#0284C7" stroke-width="2" marker-end="url(#arrS6)" />
+
+          <rect x="336" y="130" width="286" height="78" rx="10" fill="#F8FAFC" stroke="#D97706" stroke-width="1.6" />
+          <text x="350" y="152" font-size="12.5" font-weight="700" fill="#B45309">Step 5 · 日历查淡季微调美股比例</text>
+          <text x="350" y="172" font-size="11" fill="#334155">切「分红现金流日历」看 1~12 月柱子</text>
+          <text x="350" y="189" font-size="11" fill="#334155">淡季太空可略微加大月息/季息美股份额</text>
+
+          <line x1="624" y1="169" x2="654" y2="169" stroke="#0284C7" stroke-width="2" marker-end="url(#arrS6)" />
+
+          <rect x="658" y="130" width="286" height="78" rx="10" fill="#EFF6FF" stroke="#0284C7" stroke-width="1.8" />
+          <text x="672" y="152" font-size="12.5" font-weight="700" fill="#0369A1">Step 6 · 分批真买，按批次分开录</text>
+          <text x="672" y="172" font-size="11" fill="#334155">券商买入第1批(25%)后删掉沙盘改录实盘</text>
+          <text x="672" y="189" font-size="11" font-weight="700" fill="#DC2626">★ 同只A股加仓请单独建记录，精准算免税期</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- Chapter 7 -->
+    <section class="chapter" id="ch7">
+      <div class="chapter-head">
+        <div class="chapter-num">7</div>
+        <div>
+          <h2>缓存机制、无损升级与常见问题 (FAQ)</h2>
+          <p class="chapter-sub">保护积分不超限、旧数据零丢失迁移、以及实战中最常遇到的疑问解答</p>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>缓存类型</th><th>对应接口 / 策略</th><th>本地有效期</th><th>设计目的</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>A股全市场每日估值</strong></td><td>Tushare <code class="inline">daily_basic</code></td><td>按最新交易日自动判断</td><td><strong>仅耗 1 次 API</strong> 拉全市场 5500+ 只 A股收盘价、PE、PB、股息率与总市值。</td></tr>
+          <tr><td><strong>A股指数池与财报分红</strong></td><td><code class="inline">stock_basic</code> / <code class="inline">dividend</code> 等</td><td>7 天</td><td>令牌桶限流（55次/分）+ 逐只落库，中断可断点续传。</td></tr>
+          <tr><td><strong>美股红利基础缓存</strong></td><td>yfinance (1年行情+分红)</td><td>3 天</td><td>用近 365 天真实派息求和算股息率，避开字段口径波动。</td></tr>
+          <tr><td><strong>美股成长与 ETF 扩展缓存</strong></td><td>yfinance (5年历史+现金流/损益表)</td><td>3 天</td><td>系统会自动检测缺少 <code class="inline">return_3y_cagr</code> 的标的，自动补全扩展指标。</td></tr>
+          <tr><td><strong>USD / CNY 汇率</strong></td><td>yfinance (<code class="inline">CNY=X</code>)</td><td>6 小时</td><td>断网自动回退本地缓存或默认汇率，永不崩溃。</td></tr>
+        </tbody>
+      </table>
+
+      <h3>常见问题点击展开</h3>
+
+      <div class="faq-item open">
+        <button class="faq-q"><span>Q1：升级 2.0 后，我之前录入的持仓记录和保存的选股规则会丢失吗？</span><span class="arrow">▼</span></button>
+        <div class="faq-a">不会。数据库启动时会通过 <code class="inline">PRAGMA table_info</code> 检查新字段并使用 <code class="inline">ALTER TABLE ADD COLUMN</code> 无损扩容，原有持仓的股数、成本、建仓日期和规则配置 100% 原样保留，仅自动为旧持仓补全所属三支柱标签（可在编辑持仓中随时手动更改）。</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Q2：为什么有的美股 PEG 或 ROIC 显示为 N/A？会影响综合质量分吗？</span><span class="arrow">▼</span></button>
+        <div class="faq-a">部分美股在 Yahoo Finance 接口中偶发不提供 <code class="inline">pegRatio</code> 或完整资产负债表字段。遇到缺失时，表格会安全显示 <code class="inline">N/A</code>，而 100 分制评分引擎会自动剔除缺失项，<strong>按剩下的有效维度权重重新归一化计算</strong>，既不会报错也不会无故拉低好公司分数。</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Q3：什么是「金融/控股巨头特判开关」？为什么伯克希尔 (BRK-B) 需要它？</span><span class="arrow">▼</span></button>
+        <div class="faq-a">伯克希尔以及银行、保险公司的财务报表结构与科技股不同（保险浮存金计入负债，且投资浮盈亏导致 GAAP 净利润与 PE 剧烈波动）。开启该开关后，金融板块标的会自动豁免 <code class="inline">D/E</code> 与 <code class="inline">FCF&gt;0</code> 限制，改用更合理的 <code class="inline">PB ≤ 1.8</code> 或 <code class="inline">ROE ≥ 10%</code> 判定；同时系统修复了 yfinance 中 BRK-B 的 PB 口径缩小异常。</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Q4：双口径财务自由度里的「成长仓 4% SWR」是什么意思？应该看口径一还是口径二？</span><span class="arrow">▼</span></button>
+        <div class="faq-a">「4% SWR（Safe Withdrawal Rate，安全提取率）」源自经典的 Trinity 研究：对于长期跑赢通胀的优质成长股/宽基 ETF 组合，每年卖出市值 4% 当作生活费通常不会耗尽本金。<strong>口径一（纯股息）</strong>代表不用卖股就能花的硬现金流；<strong>口径二（含 4% SWR）</strong>代表加上成长仓等效提取后的总自由进度，两者对照着看最客观。</div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q"><span>Q5：个人持仓和自定义规则怎么备份？</span><span class="arrow">▼</span></button>
+        <div class="faq-a">所有个人数据均保存在项目目录下的 <code class="inline">data/dividend_freedom.db</code> 单文件中，直接复制该文件即可完整备份；同时可在首页点击「📥 导出持仓明细 CSV」留存表格备份。</div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var tabButtons = document.querySelectorAll('.tab-btn');
+    var tabPanels = document.querySelectorAll('.tab-panel');
+    tabButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.getAttribute('data-tab');
+        tabButtons.forEach(function (b) { b.classList.remove('active'); });
+        tabPanels.forEach(function (p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        var panel = document.getElementById(targetId);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('.faq-q').forEach(function (qBtn) {
+      qBtn.addEventListener('click', function () {
+        qBtn.parentElement.classList.toggle('open');
+      });
+    });
+
+    var tocLinks = document.querySelectorAll('#tocNav a');
+    var sections = Array.from(tocLinks).map(function (a) {
+      return document.querySelector(a.getAttribute('href'));
+    }).filter(Boolean);
+
+    window.addEventListener('scroll', function () {
+      var scrollPos = window.scrollY + 110;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].offsetTop <= scrollPos) {
+          current = sections[i];
+        }
+      }
+      if (current) {
+        tocLinks.forEach(function (a) {
+          a.classList.toggle('active', a.getAttribute('href') === '#' + current.id);
+        });
+      }
+    }, { passive: true });
+  })();
+</script>
+</body>
+</html>
